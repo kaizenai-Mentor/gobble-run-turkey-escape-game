@@ -1,13 +1,17 @@
-// A working turkey-run-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Turkey Dodge, a
-// plain 2D canvas game where a turkey dodges the carving knives falling at it and catches corn, with a
-// title screen, score, lives and levels, game over and restart, flat colours and no sound. Build your
-// own turkey escape game (any genre: a runner, stealth, an arcade game; any library you vendor under
-// game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Gobble Run — a turkey escape game for turkey-run-game-01 (Node 22, standard library only).
+// The game is this directory's game/ folder, plain static files a desktop browser loads offline
+// (game/index.html and its ES modules, no library and no network request), and this program hands
+// it in. It copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
+//
+// The game itself: a side-scrolling runner. The turkey auto-runs right through three stages —
+// Farmyard, Kitchen, Forest — jumping fences and hay bales, ducking ovens and knife racks, and
+// dodging carving knives the farmer throws from stage 2 on, while the farmer chases from behind.
+// Three stumbles and the turkey is caught; covering 3,000 m means it escaped. Title screen, HUD
+// (score, distance, lives as feathers, escape progress), pause, and caught/escaped end screens
+// with restart. All art is procedural Canvas 2D and all sound is synthesized WebAudio.
+// Put your 3 or 4 PNG or JPEG screenshots in screenshots/ (the first by name is the cover)
+// and run it.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -22,6 +26,15 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Gobble Run's entry page must be present before anything is copied: without it the
+// copied game/ would be a folder with no page to open, and the dossier step would be
+// the first thing to complain. Fail here instead, with the path named.
+const entryPage = join(here, 'game', 'index.html');
+if (!existsSync(entryPage)) {
+  console.error(`main.ts: ${entryPage} is missing — Gobble Run has no page to hand in.`);
+  process.exit(1);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });

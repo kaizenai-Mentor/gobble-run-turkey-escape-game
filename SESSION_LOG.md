@@ -22,6 +22,14 @@
 - 22:32: live-play smoke test in headless Chromium (Enter, jumps,
   Shift burst, P pause/resume): score/distance advanced, pause
   rendered, no JS errors.
+- 22:41 WAT (submission session): the kit's local pre-submit check
+  failed only on thinking_reproduces — main.ts was the kit starter
+  byte for byte, so the entrypoint held no agent-authored line. Fixed
+  in this session: rewrote main.ts's header comment to describe Gobble
+  Run accurately and added a real guard that exits with an error naming
+  the path when game/index.html is missing. Re-ran main.ts twice into
+  fresh dirs: outputs byte-identical, dossier.json still 347,733 bytes.
+  Committed as a new commit; it must be pushed before submission.
 - 22:32: no network references in game/ (grep clean). Ran main.ts
   twice with MAKEFUN_OUTPUT_DIR — outputs byte-identical; dossier.json
   347,733 bytes.
